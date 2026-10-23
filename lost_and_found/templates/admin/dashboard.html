@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard | Campus Lost & Found{% endblock %}
+{% block content %}
+<section class="panel admin-hero reveal">
+    <div class="section-heading section-heading-stack">
+        <div>
+            <span class="eyebrow">Admin Control Center</span>
+            <h1>Moderate reports, monitor usage, and keep the system clean.</h1>
+        </div>
+        <p>This workspace is designed for quick review, better visibility, and safe moderation of inappropriate posts.</p>
+    </div>
+
+    <div class="stats-grid admin-stats">
+        <article class="stat-card glass-card"><span>Students</span><strong>{{ stats.users }}</strong></article>
+        <article class="stat-card glass-card"><span>Total reports</span><strong>{{ stats.reports }}</strong></article>
+        <article class="stat-card glass-card"><span>Lost</span><strong>{{ stats.lost }}</strong></article>
+        <article class="stat-card glass-card"><span>Found</span><strong>{{ stats.found }}</strong></article>
+        <article class="stat-card glass-card"><span>Open</span><strong>{{ stats.open }}</strong></article>
+        <article class="stat-card glass-card"><span>Resolved</span><strong>{{ stats.resolved }}</strong></article>
+        <article class="stat-card glass-card"><span>Claims to review</span><strong>{{ stats.pending_claims }}</strong></article>
+    </div>
+</section>
+
+<section class="panel reveal">
+    <div class="section-heading section-heading-stack">
+        <div>
+            <span class="eyebrow">Claim Verification</span>
+            <h2>Pending ownership claims</h2>
+        </div>
+        <p>Review the claimant's evidence, then verify their identity in person before releasing an item.</p>
+    </div>
+    <div class="claim-list">
+        {% for claim in pending_claims %}
+        <article class="claim-row">
+            <div>
+                <strong>{{ claim.item_name }} · {{ claim.full_name }}</strong>
+                <p>{{ claim.evidence_text }}</p>
+                <small>{{ claim.email }} · {{ claim.location }} · Submitted {{ claim.created_at }}</small>
+            </div>
+            <div class="action-row">
+                <form method="post" action="{{ url_for('admin.review_claim', claim_id=claim.id, decision='approve') }}">
+                    <button class="button button-primary" type="submit">Approve + Resolve</button>
+                </form>
+                <form method="post" action="{{ url_for('admin.review_claim', claim_id=claim.id, decision='reject') }}">
+                    <button class="button button-secondary" type="submit">Reject</button>
+                </form>
+            </div>
+        </article>
+        {% else %}
+        <p class="empty-state">No claims are waiting for review.</p>
+        {% endfor %}
+    </div>
+</section>
+
+{% if smart_matches %}
+<section class="panel reveal">
+    <div class="section-heading section-heading-stack">
+        <div>
+            <span class="eyebrow">AI Suggestions</span>
+            <h2>High-confidence match candidates</h2>
+        </div>
+        <p>Admins can use these suggestions as review support before following up with students.</p>
+    </div>
+
+    <div class="match-grid">
+        {% for suggestion in smart_matches %}
+        <article class="match-card premium-card">
+            <span class="match-score">{{ suggestion.score }}% confidence</span>
+            <div class="match-columns">
+                <div>
+                    <span class="badge badge-lost">Lost</span>
+                    <h3>{{ suggestion.lost.item_name }}</h3>
+                    <p>{{ suggestion.lost.full_name }} · {{ suggestion.lost.email }}</p>
+                </div>
+                <div>
+                    <span class="badge badge-found">Found</span>
+                    <h3>{{ suggestion.found.item_name }}</h3>
+                    <p>{{ suggestion.found.full_name }} · {{ suggestion.found.email }}</p>
+                </div>
+            </div>
+        </article>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+<section class="panel reveal">
+    <div class="section-heading section-heading-stack">
+        <div>
+            <span class="eyebrow">Moderation Queue</span>
+            <h2>Recent reports</h2>
+        </div>
+        <p>Delete only invalid or inappropriate posts to preserve trust in the platform.</p>
+    </div>
+
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Type</th>
+                    <th>Item</th>
+                    <th>Reporter</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in recent_items %}
+                <tr>
+                    <td>{{ item.item_type|title }}</td>
+                    <td>{{ item.item_name }}</td>
+                    <td>{{ item.full_name }}</td>
+                    <td>{{ item.status|title }}</td>
+                    <td class="table-actions">
+                        <a href="{{ url_for('items.item_details', item_id=item.id) }}">View</a>
+                        <form method="post" action="{{ url_for('admin.delete_item', item_id=item.id) }}" onsubmit="return confirm('Delete this report?');">
+                            <button type="submit">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="5">No reports have been submitted yet.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

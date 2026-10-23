@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Admin Sign In | Campus Lost & Found{% endblock %}
+{% block content %}
+<section class="auth-layout reveal">
+    <article class="auth-brand-panel">
+        <span class="eyebrow">For campus staff</span>
+        <h1>Admin sign in</h1>
+        <p>Use your admin account to review reports, check ownership claims, and keep the item board tidy.</p>
+        <div class="auth-brand-points">
+            <span>Review claims</span>
+            <span>Moderate reports</span>
+            <span>See campus activity</span>
+        </div>
+    </article>
+    <article class="auth-card premium-card">
+        <span class="eyebrow">Admin area</span>
+        <h2>Sign in with admin credentials</h2>
+        <form class="form-grid auth-form" method="post">
+            <label class="field-shell full-width">
+                <span>Admin email</span>
+                <input type="email" name="email" autocomplete="username" required>
+            </label>
+            <label class="field-shell full-width">
+                <span>Password</span>
+                <input type="password" name="password" autocomplete="current-password" required>
+            </label>
+            <button class="button button-primary full-width-button" type="submit">Open admin dashboard</button>
+        </form>
+        <p class="auth-helper"><a href="{{ url_for('auth.login') }}">Back to student login</a></p>
+    </article>
+</section>
+{% endblock %}

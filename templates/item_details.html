@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Item Details{% endblock %}
+{% block content %}
+<section class="details-layout">
+    <article class="panel details-card">
+        <div class="section-head">
+            <div>
+                <span class="badge badge-{{ item.item_type }}">{{ item.item_type|title }}</span>
+                <h1>{{ item.item_name }}</h1>
+            </div>
+            <span class="status-pill">{{ item.status|title }}</span>
+        </div>
+
+        {% if item.image_path %}
+        <img class="item-image" src="{{ url_for('static', filename=item.image_path) }}" alt="{{ item.item_name }}">
+        {% endif %}
+
+        <div class="detail-grid">
+            <div><strong>Category</strong><span>{{ item.category }}</span></div>
+            <div><strong>Color</strong><span>{{ item.color or '-' }}</span></div>
+            <div><strong>Location</strong><span>{{ item.location or '-' }}</span></div>
+            <div><strong>Created</strong><span>{{ item.created_at }}</span></div>
+            <div><strong>Contact Name</strong><span>{{ item.contact_name }}</span></div>
+            <div><strong>Contact Email</strong><span>{{ item.contact_email }}</span></div>
+            <div><strong>Contact Phone</strong><span>{{ item.contact_phone or '-' }}</span></div>
+            <div><strong>Match Score</strong><span>{% if item.match_score %}{{ (item.match_score * 100)|round(1) }}%{% else %}-{% endif %}</span></div>
+        </div>
+
+        <div class="description-block">
+            <strong>Description</strong>
+            <p>{{ item.description }}</p>
+        </div>
+
+        <div class="helper-card detail-note">
+            <strong>Admin review note</strong>
+            <p>Use the item description, contact information, image, and match score together before confirming or reopening a match.</p>
+        </div>
+
+        {% if item.status == 'matched' %}
+        <form method="post" action="{{ url_for('reopen_item', item_id=item.id) }}">
+            <button class="button button-secondary" type="submit">Reopen Item</button>
+        </form>
+        {% endif %}
+    </article>
+
+    {% if matched_item %}
+    <article class="panel details-card">
+        <div class="section-head">
+            <div>
+                <span class="eyebrow">Linked Match</span>
+                <h2>{{ matched_item.item_name }}</h2>
+            </div>
+            <span class="badge badge-{{ matched_item.item_type }}">{{ matched_item.item_type|title }}</span>
+        </div>
+        <p>{{ matched_item.description }}</p>
+        <a class="button button-primary" href="{{ url_for('item_details', item_id=matched_item.id) }}">Open Linked Item</a>
+    </article>
+    {% endif %}
+</section>
+{% endblock %}

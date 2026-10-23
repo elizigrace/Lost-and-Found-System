@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Admin Login{% endblock %}
+{% block content %}
+<section class="auth-card">
+    <div class="panel-heading">
+        <span class="eyebrow">Restricted Access</span>
+        <h1>Admin login</h1>
+        <p>Only the admin can access the report management dashboard and approve ML-suggested matches.</p>
+    </div>
+
+    <div class="helper-card auth-note">
+        <strong>Dashboard access</strong>
+        <p>This section is reserved for the administrator who reviews all lost and found submissions and confirms valid matches.</p>
+    </div>
+
+    <form method="post" class="report-form">
+        <label>
+            Username
+            <input type="text" name="username" placeholder="Admin username" value="admin" required>
+        </label>
+
+        <label>
+            Password
+            <input type="password" name="password" placeholder="Admin password" required>
+        </label>
+
+        <button class="button button-primary" type="submit">Sign In</button>
+    </form>
+    <div class="auth-links">
+        <a href="{{ url_for('forgot_password') }}">Forgot password?</a>
+    </div>
+</section>
+{% endblock %}

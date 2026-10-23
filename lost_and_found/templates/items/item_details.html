@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+{% block title %}{{ item.item_name }} | Campus Lost & Found{% endblock %}
+{% block content %}
+<section class="details-grid reveal">
+    <article class="panel detail-card premium-card">
+        <div class="card-top">
+            <span class="badge badge-{{ item.item_type }}">{{ item.item_type|title }}</span>
+            <span class="status status-{{ item.status }}">{{ item.status|title }}</span>
+        </div>
+        <h1>{{ item.item_name }}</h1>
+        <p class="detail-lead">{{ item.description }}</p>
+
+        {% if item.image_filename %}
+        <img class="detail-image" src="{{ url_for('static', filename='uploads/' ~ item.image_filename) }}" alt="{{ item.item_name }}">
+        {% else %}
+        <div class="detail-image detail-image-placeholder">No image uploaded for this report</div>
+        {% endif %}
+
+        <div class="detail-grid">
+            <div>
+                <strong>Category</strong>
+                <span>{{ item.category }}</span>
+            </div>
+            <div>
+                <strong>Location</strong>
+                <span>{{ item.location }}</span>
+            </div>
+            <div>
+                <strong>Color</strong>
+                <span>{{ item.color or 'Not provided' }}</span>
+            </div>
+            {% if item.storage_location %}
+            <div>
+                <strong>Safekeeping</strong>
+                <span>{{ item.storage_location }}</span>
+            </div>
+            {% endif %}
+            <div>
+                <strong>Date</strong>
+                <span>{{ item.date_of_incident }}</span>
+            </div>
+            <div>
+                <strong>Reported by</strong>
+                <span>{{ item.full_name }}</span>
+            </div>
+            <div>
+                <strong>Contact email</strong>
+                <span>{{ item.email }}</span>
+            </div>
+            <div>
+                <strong>Created at</strong>
+                <span>{{ item.created_at }}</span>
+            </div>
+        </div>
+
+        {% if can_manage %}
+        <div class="action-row">
+            {% if item.status == 'open' %}
+            <form method="post" action="{{ url_for('items.resolve_item', item_id=item.id) }}">
+                <button class="button button-primary" type="submit">Mark as Returned / Resolved</button>
+            </form>
+            {% else %}
+            <form method="post" action="{{ url_for('items.reopen_item', item_id=item.id) }}">
+                <button class="button button-secondary" type="submit">Reopen Item</button>
+            </form>
+            {% endif %}
+
+            {% if item.image_filename %}
+            <form method="post" action="{{ url_for('items.delete_item_image', item_id=item.id) }}">
+                <button class="button button-secondary" type="submit">Remove Image</button>
+            </form>
+            {% endif %}
+        </div>
+        {% endif %}
+    </article>
+
+    {% if item.item_type == 'found' and current_user and not is_owner and not is_admin and item.status == 'open' %}
+    <section class="panel claim-panel">
+        <span class="eyebrow">Claim this item</span>
+        <h2>Think this belongs to you?</h2>
+        <p>Describe a detail only the owner would know. An admin will review your claim and verify your identity in person.</p>
+        <form method="post" action="{{ url_for('items.submit_claim', item_id=item.id) }}" class="claim-form">
+            <label class="field-shell">
+                <span>Ownership evidence</span>
+                <textarea name="evidence_text" rows="4" minlength="20" required placeholder="Describe identifying details that are not already shown in the public report..."></textarea>
+            </label>
+            <button class="button button-primary" type="submit">Submit Claim for Review</button>
+        </form>
+    </section>
+    {% endif %}
+
+    {% if is_admin and claims %}
+    <section class="panel claim-panel">
+        <span class="eyebrow">Claim Review</span>
+        <h2>Submitted ownership claims</h2>
+        {% for claim in claims %}
+        <article class="claim-row">
+            <strong>{{ claim.full_name }}</strong>
+            <p>{{ claim.evidence_text }}</p>
+            <span class="status status-{{ claim.status }}">{{ claim.status|title }}</span>
+        </article>
+        {% endfor %}
+    </section>
+    {% endif %}
+
+    <aside class="panel side-panel premium-card">
+        <span class="eyebrow">Suggested Match</span>
+        {% if match_suggestion %}
+        <h2>{{ match_suggestion.score }}% possible match</h2>
+        <p>The system found a similar {{ match_suggestion.item.item_type }} report that may belong to the same item.</p>
+        <div class="mini-card">
+            <strong>{{ match_suggestion.item.item_name }}</strong>
+            <span>{{ match_suggestion.item.category }}</span>
+            <span>{{ match_suggestion.item.location }}</span>
+        </div>
+        <a class="button button-secondary" href="{{ url_for('items.item_details', item_id=match_suggestion.item.id) }}">Open suggested item</a>
+        {% else %}
+        <h2>No strong match yet</h2>
+        <p>As more reports arrive, the matching system may surface a stronger candidate here.</p>
+        {% endif %}
+
+        {% if is_owner %}
+        <div class="mini-note">
+            <strong>Owner controls</strong>
+            <p>You can update this report’s status after the item has been returned or the issue is resolved.</p>
+        </div>
+        {% endif %}
+    </aside>
+</section>
+{% endblock %}

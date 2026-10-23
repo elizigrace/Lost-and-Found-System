@@ -1,0 +1,203 @@
+{% extends "base.html" %}
+{% block title %}Dashboard | Campus Lost & Found{% endblock %}
+{% block content %}
+<section class="dashboard-hero reveal">
+    <div class="dashboard-hero-copy">
+        <span class="eyebrow">Operations Dashboard</span>
+        <h1>Search, track, and resolve lost-and-found reports in one focused workspace.</h1>
+        <p>
+            This dashboard keeps the product practical: students can browse both streams, narrow results quickly, and move from discovery to resolution without extra friction.
+        </p>
+        <div class="hero-action-row">
+            {% if current_user %}
+            <a class="button button-primary" href="{{ url_for('items.report_item', item_type='lost') }}">Report Lost Item</a>
+            <a class="button button-secondary" href="{{ url_for('items.report_item', item_type='found') }}">Report Found Item</a>
+            {% else %}
+            <a class="button button-primary" href="{{ url_for('auth.signup') }}">Create Account</a>
+            <a class="button button-secondary" href="{{ url_for('auth.login') }}">Login</a>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="stats-grid dashboard-stats">
+        <article class="stat-card glass-card">
+            <span>Total reports</span>
+            <strong>{{ stats.total_items }}</strong>
+        </article>
+        <article class="stat-card glass-card">
+            <span>Lost items</span>
+            <strong>{{ stats.lost_items }}</strong>
+        </article>
+        <article class="stat-card glass-card">
+            <span>Found items</span>
+            <strong>{{ stats.found_items }}</strong>
+        </article>
+        <article class="stat-card glass-card">
+            <span>Resolved items</span>
+            <strong>{{ stats.resolved_items }}</strong>
+        </article>
+    </div>
+</section>
+
+<section class="panel filter-panel reveal">
+    <div class="section-heading section-heading-stack">
+        <div>
+            <span class="eyebrow">Search + Filters</span>
+            <h2>Find reports fast</h2>
+        </div>
+        <p>Search by item name or category, then filter by category and status.</p>
+    </div>
+
+    <form class="filters modern-filters" method="get">
+        <label class="field-shell">
+            <span>Keyword</span>
+            <input type="text" name="q" placeholder="Laptop, ID card, keys..." value="{{ selected_filters.q }}">
+        </label>
+        <label class="field-shell">
+            <span>Category</span>
+            <select name="category">
+                <option value="">All categories</option>
+                {% for category in category_options %}
+                <option value="{{ category }}" {% if selected_filters.category == category %}selected{% endif %}>{{ category }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <label class="field-shell">
+            <span>Status</span>
+            <select name="status">
+                <option value="">All statuses</option>
+                {% for option in status_options %}
+                <option value="{{ option }}" {% if selected_filters.status == option %}selected{% endif %}>{{ option|title }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <button class="button button-primary filter-submit" type="submit">Apply Filters</button>
+    </form>
+
+    <div class="filter-actions">
+        <a href="{{ url_for('items.dashboard') }}">Reset all filters</a>
+    </div>
+</section>
+
+{% if smart_matches %}
+<section class="panel reveal">
+    <div class="section-heading section-heading-stack">
+        <div>
+            <span class="eyebrow">Smart Matching</span>
+            <h2>High-signal similarity suggestions</h2>
+        </div>
+        <p>These lightweight AI-style recommendations help students and admins identify likely matches sooner.</p>
+    </div>
+
+    <div class="match-grid">
+        {% for suggestion in smart_matches %}
+        <article class="match-card premium-card">
+            <span class="match-score">{{ suggestion.score }}% confidence</span>
+            <div class="match-columns">
+                <div>
+                    <span class="badge badge-lost">Lost</span>
+                    <h3>{{ suggestion.lost.item_name }}</h3>
+                    <p>{{ suggestion.lost.description[:120] }}{% if suggestion.lost.description|length > 120 %}...{% endif %}</p>
+                </div>
+                <div>
+                    <span class="badge badge-found">Found</span>
+                    <h3>{{ suggestion.found.item_name }}</h3>
+                    <p>{{ suggestion.found.description[:120] }}{% if suggestion.found.description|length > 120 %}...{% endif %}</p>
+                </div>
+            </div>
+        </article>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+<section class="listing-grid reveal">
+    <article class="panel listing-panel">
+        <div class="section-heading">
+            <div>
+                <span class="eyebrow">Lost Stream</span>
+                <h2>Missing belongings</h2>
+            </div>
+            <p>{{ lost_items.count }} report{{ '' if lost_items.count == 1 else 's' }}</p>
+        </div>
+
+        <div class="card-grid enhanced-grid">
+            {% for item in lost_items['items'] %}
+            <article class="item-card premium-card">
+                <div class="card-top">
+                    <span class="badge badge-lost">Lost</span>
+                    <span class="status status-{{ item.status }}">{{ item.status|title }}</span>
+                </div>
+                {% if item.image_filename %}
+                <img src="{{ url_for('static', filename='uploads/' ~ item.image_filename) }}" alt="{{ item.item_name }}">
+                {% else %}
+                <div class="image-placeholder image-placeholder-lost">Missing item preview</div>
+                {% endif %}
+                <h3>{{ item.item_name }}</h3>
+                <p>{{ item.description[:125] }}{% if item.description|length > 125 %}...{% endif %}</p>
+                <div class="meta-list">
+                    <span>{{ item.category }}</span>
+                    <span>{{ item.location }}</span>
+                    <span>{{ item.date_of_incident }}</span>
+                </div>
+                <a class="text-link" href="{{ url_for('items.item_details', item_id=item.id) }}">View details</a>
+            </article>
+            {% else %}
+            <p class="empty-state">No lost items match the current filters.</p>
+            {% endfor %}
+        </div>
+
+        {% if lost_items.total_pages > 1 %}
+        <div class="pagination">
+            {% for page in range(1, lost_items.total_pages + 1) %}
+            <a class="{% if page == lost_items.page %}active{% endif %}" href="{{ url_for('items.dashboard', q=selected_filters.q, category=selected_filters.category, status=selected_filters.status, lost_page=page, found_page=found_items.page) }}">{{ page }}</a>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </article>
+
+    <article class="panel listing-panel">
+        <div class="section-heading">
+            <div>
+                <span class="eyebrow">Found Stream</span>
+                <h2>Recovered belongings</h2>
+            </div>
+            <p>{{ found_items.count }} report{{ '' if found_items.count == 1 else 's' }}</p>
+        </div>
+
+        <div class="card-grid enhanced-grid">
+            {% for item in found_items['items'] %}
+            <article class="item-card premium-card">
+                <div class="card-top">
+                    <span class="badge badge-found">Found</span>
+                    <span class="status status-{{ item.status }}">{{ item.status|title }}</span>
+                </div>
+                {% if item.image_filename %}
+                <img src="{{ url_for('static', filename='uploads/' ~ item.image_filename) }}" alt="{{ item.item_name }}">
+                {% else %}
+                <div class="image-placeholder image-placeholder-found">Recovered item preview</div>
+                {% endif %}
+                <h3>{{ item.item_name }}</h3>
+                <p>{{ item.description[:125] }}{% if item.description|length > 125 %}...{% endif %}</p>
+                <div class="meta-list">
+                    <span>{{ item.category }}</span>
+                    <span>{{ item.location }}</span>
+                    <span>{{ item.date_of_incident }}</span>
+                </div>
+                <a class="text-link" href="{{ url_for('items.item_details', item_id=item.id) }}">View details</a>
+            </article>
+            {% else %}
+            <p class="empty-state">No found items match the current filters.</p>
+            {% endfor %}
+        </div>
+
+        {% if found_items.total_pages > 1 %}
+        <div class="pagination">
+            {% for page in range(1, found_items.total_pages + 1) %}
+            <a class="{% if page == found_items.page %}active{% endif %}" href="{{ url_for('items.dashboard', q=selected_filters.q, category=selected_filters.category, status=selected_filters.status, lost_page=lost_items.page, found_page=page) }}">{{ page }}</a>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </article>
+</section>
+{% endblock %}

@@ -1,0 +1,169 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard{% endblock %}
+{% block content %}
+<section class="dashboard-header">
+    <div>
+        <span class="eyebrow">Admin Dashboard</span>
+        <h1>Manage lost and found reports</h1>
+        <p>Review both report queues, inspect item details, and confirm matches suggested by the similarity model.</p>
+    </div>
+    <div class="hero-panel compact">
+        <div class="stat-card">
+            <span>Open</span>
+            <strong>{{ stats.open }}</strong>
+        </div>
+        <div class="stat-card">
+            <span>Matched</span>
+            <strong>{{ stats.matched }}</strong>
+        </div>
+        <div class="stat-card">
+            <span>Lost</span>
+            <strong>{{ stats.lost }}</strong>
+        </div>
+        <div class="stat-card">
+            <span>Found</span>
+            <strong>{{ stats.found }}</strong>
+        </div>
+    </div>
+</section>
+
+<section class="panel admin-overview">
+    <div class="split-card split-admin">
+        <span class="eyebrow">Division 1</span>
+        <h2>Lost queue</h2>
+        <p>All missing-item reports submitted by students and staff are listed here for review and matching.</p>
+    </div>
+    <div class="split-card split-found">
+        <span class="eyebrow">Division 2</span>
+        <h2>Found queue</h2>
+        <p>Recovered-item reports are stored in parallel so the admin can compare them against lost reports.</p>
+    </div>
+    <div class="split-card split-lost">
+        <span class="eyebrow">Division 3</span>
+        <h2>ML suggestions</h2>
+        <p>The model compares descriptions and metadata, then ranks the strongest lost-to-found pairs for confirmation.</p>
+    </div>
+</section>
+
+<section class="panel">
+    <div class="section-head">
+        <h2>Notification Setup</h2>
+        <p>Use this panel to verify whether email and SMS notifications are ready before testing live reports.</p>
+    </div>
+    <div class="helper-card">
+        <p><strong>Admin recipients:</strong> {{ notification_status.admin_recipients|join(', ') }}</p>
+        <p><strong>Email:</strong> {{ notification_status.email.message }}</p>
+        <p><strong>SMS:</strong> {{ notification_status.sms.message }}</p>
+        <form method="post" action="{{ url_for('test_admin_email') }}">
+            <button class="button button-secondary" type="submit">Send Test Admin Email</button>
+        </form>
+    </div>
+</section>
+
+<section class="panel">
+    <div class="section-head">
+        <h2>Suggested matches from the ML model</h2>
+        <p>The score combines text similarity with category, color, and location overlap.</p>
+    </div>
+
+    {% if matches %}
+    <div class="match-grid">
+        {% for match in matches %}
+        <article class="match-card">
+            <div class="match-topline">
+                <span class="score">{{ match.score }}%</span>
+                <span class="badge badge-match">Suggested Match</span>
+            </div>
+            <div class="match-columns">
+                <div>
+                    <span class="badge badge-lost">Lost</span>
+                    <h3>{{ match.lost.item_name }}</h3>
+                    <p>{{ match.lost.description }}</p>
+                </div>
+                <div>
+                    <span class="badge badge-found">Found</span>
+                    <h3>{{ match.found.item_name }}</h3>
+                    <p>{{ match.found.description }}</p>
+                </div>
+            </div>
+            <form method="post" action="{{ url_for('confirm_match') }}">
+                <input type="hidden" name="lost_id" value="{{ match.lost.id }}">
+                <input type="hidden" name="found_id" value="{{ match.found.id }}">
+                <button class="button button-primary" type="submit">Confirm Match</button>
+            </form>
+        </article>
+        {% endfor %}
+    </div>
+    {% else %}
+    <p>No strong match suggestions yet.</p>
+    {% endif %}
+</section>
+
+<section class="content-grid">
+    <article class="panel">
+        <div class="section-head">
+            <h2>Lost item reports</h2>
+            <p>{{ lost_items|length }} entries</p>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Item</th>
+                        <th>Category</th>
+                        <th>Location</th>
+                        <th>Status</th>
+                        <th>View</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in lost_items %}
+                    <tr>
+                        <td>{{ item.item_name }}</td>
+                        <td>{{ item.category }}</td>
+                        <td>{{ item.location or '-' }}</td>
+                        <td>{{ item.status|title }}</td>
+                        <td><a href="{{ url_for('item_details', item_id=item.id) }}">Open</a></td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="5">No lost item reports found.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </article>
+
+    <article class="panel">
+        <div class="section-head">
+            <h2>Found item reports</h2>
+            <p>{{ found_items|length }} entries</p>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Item</th>
+                        <th>Category</th>
+                        <th>Location</th>
+                        <th>Status</th>
+                        <th>View</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in found_items %}
+                    <tr>
+                        <td>{{ item.item_name }}</td>
+                        <td>{{ item.category }}</td>
+                        <td>{{ item.location or '-' }}</td>
+                        <td>{{ item.status|title }}</td>
+                        <td><a href="{{ url_for('item_details', item_id=item.id) }}">Open</a></td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="5">No found item reports found.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </article>
+</section>
+{% endblock %}

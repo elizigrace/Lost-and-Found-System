@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Campus Lost & Found{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="ambient ambient-one"></div>
+    <div class="ambient ambient-two"></div>
+
+    <header class="site-header">
+        <div class="header-shell">
+            <a class="brand" href="{{ url_for('items.landing') }}">
+                <span class="brand-mark">LF</span>
+                <span class="brand-copy">
+                    <strong>Campus Lost & Found</strong>
+                    <small>A little help finding your stuff</small>
+                </span>
+            </a>
+
+            <button class="menu-toggle" type="button" aria-label="Toggle navigation" data-menu-toggle>
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+
+            <nav class="site-nav" data-site-nav>
+                <a href="{{ url_for('items.landing') }}">Home</a>
+                <a href="{{ url_for('items.dashboard') }}">Browse items</a>
+                {% if current_user %}
+                <a href="{{ url_for('items.report_item', item_type='lost') }}">Report Lost</a>
+                <a href="{{ url_for('items.report_item', item_type='found') }}">Report Found</a>
+                {% endif %}
+                {% if is_admin %}
+                <a href="{{ url_for('admin.dashboard') }}">Admin</a>
+                {% endif %}
+                {% if current_user %}
+                <span class="nav-user">{{ current_user.full_name }}</span>
+                <a class="nav-pill" href="{{ url_for('auth.logout') }}">Logout</a>
+                {% else %}
+                <a href="{{ url_for('auth.login') }}">Student login</a>
+                <a class="nav-pill" href="{{ url_for('auth.signup') }}">Make an account</a>
+                {% endif %}
+                {% if not is_admin %}<a class="admin-nav-link" href="{{ url_for('auth.admin_login') }}">Admin</a>{% endif %}
+                <button class="theme-toggle" type="button" data-theme-toggle aria-label="Toggle color theme">
+                    <span class="theme-icon">T</span>
+                    <span>Theme</span>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <main class="page-shell">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+            <section class="flash-stack">
+                {% for category, message in messages %}
+                <div class="flash flash-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            </section>
+            {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

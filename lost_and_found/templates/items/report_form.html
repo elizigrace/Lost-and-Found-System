@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Report {{ item_type|title }} Item{% endblock %}
+{% block content %}
+<section class="report-layout reveal">
+    <article class="panel report-intro-card">
+        <span class="eyebrow">{{ item_type|title }} Workflow</span>
+        <h1>Report a {{ item_type }} item with clear identifying details.</h1>
+        <p>
+            Better details lead to faster recovery. Include the item name, category, where it was seen, when it was lost or found, and a photo if you have one.
+        </p>
+        <div class="report-tips">
+            <span>Use specific names like “Blue Dell Laptop”</span>
+            <span>Add stickers, colors, or unique markings</span>
+            <span>Upload an image for faster identification</span>
+        </div>
+    </article>
+
+    <article class="panel form-panel premium-card">
+        <span class="eyebrow">Submission Form</span>
+        <h2>{{ item_type|title }} item details</h2>
+        <form class="form-grid report-form-grid" method="post" enctype="multipart/form-data">
+            <label class="field-shell">
+                <span>Item name</span>
+                <input type="text" name="item_name" required>
+            </label>
+            <label class="field-shell">
+                <span>Category</span>
+                <select name="category" required>
+                    <option value="">Choose a category</option>
+                    {% for category in category_options %}
+                    <option value="{{ category }}">{{ category }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+            <label class="field-shell">
+                <span>Location</span>
+                <input type="text" name="location" placeholder="Library, cafeteria, lab 204..." required>
+            </label>
+            <label class="field-shell">
+                <span>Color</span>
+                <input type="text" name="color" placeholder="Blue, black, silver...">
+            </label>
+            {% if item_type == 'found' %}
+            <label class="field-shell">
+                <span>Where is it being kept?</span>
+                <input type="text" name="storage_location" placeholder="Security office, library desk...">
+            </label>
+            {% endif %}
+            <label class="field-shell">
+                <span>Date {{ 'lost' if item_type == 'lost' else 'found' }}</span>
+                <input type="date" name="date_of_incident" required>
+            </label>
+            <label class="field-shell full-width">
+                <span>Description</span>
+                <textarea name="description" rows="6" required placeholder="Mention color, brand, stickers, contents, where it was last seen, and anything that makes the item easy to identify."></textarea>
+            </label>
+            <label class="field-shell full-width">
+                <span>Item image</span>
+                <input type="file" name="image" accept=".png,.jpg,.jpeg,.gif,.webp" data-image-input>
+                <small>Optional, but strongly recommended for quicker matching.</small>
+            </label>
+            <div class="upload-preview full-width" data-image-preview hidden>
+                <img alt="Selected item preview" data-preview-image>
+                <span data-preview-name></span>
+                <button class="text-button" type="button" data-clear-image>Remove photo</button>
+            </div>
+            <button class="button button-primary full-width-button" type="submit">Submit {{ item_type|title }} Report</button>
+        </form>
+    </article>
+</section>
+{% endblock %}

@@ -1,0 +1,72 @@
+[
+  {
+    "label": 1,
+    "lost": {"item_name": "Python for Data Analysis", "description": "White paperback book cover", "category": "Books", "color": "White", "location": "Library"},
+    "found": {"item_name": "Python for Data Analysis", "description": "White book found near the reading section", "category": "Books", "color": "White", "location": "Library"}
+  },
+  {
+    "label": 0,
+    "lost": {"item_name": "Python for Data Analysis", "description": "White paperback book cover", "category": "Books", "color": "White", "location": "Library"},
+    "found": {"item_name": "Python for Data Analysis", "description": "White card with student photo", "category": "ID Card", "color": "White", "location": "Library"}
+  },
+  {
+    "label": 1,
+    "lost": {"item_name": "Blue Water Bottle", "description": "Steel bottle with dent on the side", "category": "Bottle", "color": "Blue", "location": "Canteen"},
+    "found": {"item_name": "Blue Water Bottle", "description": "Blue steel bottle with small dent", "category": "Bottle", "color": "Blue", "location": "Canteen"}
+  },
+  {
+    "label": 0,
+    "lost": {"item_name": "Blue Water Bottle", "description": "Steel bottle with dent on the side", "category": "Bottle", "color": "Blue", "location": "Canteen"},
+    "found": {"item_name": "Blue Lunch Box", "description": "Plastic lunch box with white lid", "category": "Lunch Box", "color": "Blue", "location": "Canteen"}
+  },
+  {
+    "label": 1,
+    "lost": {"item_name": "College ID Card", "description": "SRM student ID card in black holder", "category": "ID Card", "color": "Black", "location": "Block A"},
+    "found": {"item_name": "Student ID Card", "description": "Black card holder with SRM identity card", "category": "ID Card", "color": "Black", "location": "Block A"}
+  },
+  {
+    "label": 0,
+    "lost": {"item_name": "College ID Card", "description": "SRM student ID card in black holder", "category": "ID Card", "color": "Black", "location": "Block A"},
+    "found": {"item_name": "Black Wallet", "description": "Wallet containing some cash and receipts", "category": "Wallet", "color": "Black", "location": "Block A"}
+  },
+  {
+    "label": 1,
+    "lost": {"item_name": "Red Notebook", "description": "Spiral notebook with lab notes", "category": "Books", "color": "Red", "location": "Lab 2"},
+    "found": {"item_name": "Red Spiral Notebook", "description": "Notebook containing handwritten lab notes", "category": "Books", "color": "Red", "location": "Lab 2"}
+  },
+  {
+    "label": 0,
+    "lost": {"item_name": "Red Notebook", "description": "Spiral notebook with lab notes", "category": "Books", "color": "Red", "location": "Lab 2"},
+    "found": {"item_name": "Red File Folder", "description": "Plastic file with printed documents", "category": "Documents", "color": "Red", "location": "Lab 2"}
+  },
+  {
+    "label": 1,
+    "lost": {"item_name": "HP Calculator", "description": "Black scientific calculator with name sticker", "category": "Electronics", "color": "Black", "location": "Exam Hall"},
+    "found": {"item_name": "Scientific Calculator", "description": "Black calculator with owner name sticker", "category": "Electronics", "color": "Black", "location": "Exam Hall"}
+  },
+  {
+    "label": 0,
+    "lost": {"item_name": "HP Calculator", "description": "Black scientific calculator with name sticker", "category": "Electronics", "color": "Black", "location": "Exam Hall"},
+    "found": {"item_name": "Black Mobile Phone", "description": "Phone with cracked tempered glass", "category": "Electronics", "color": "Black", "location": "Exam Hall"}
+  },
+  {
+    "label": 1,
+    "lost": {"item_name": "Silver Keys", "description": "Three keys on a blue keychain", "category": "Keys", "color": "Silver", "location": "Parking Area"},
+    "found": {"item_name": "Keychain with Keys", "description": "Three silver keys attached to blue key ring", "category": "Keys", "color": "Silver", "location": "Parking Area"}
+  },
+  {
+    "label": 0,
+    "lost": {"item_name": "Silver Keys", "description": "Three keys on a blue keychain", "category": "Keys", "color": "Silver", "location": "Parking Area"},
+    "found": {"item_name": "Bike Key", "description": "Single black bike key without keychain", "category": "Keys", "color": "Black", "location": "Parking Area"}
+  },
+  {
+    "label": 1,
+    "lost": {"item_name": "Black Backpack", "description": "Laptop bag with one side pocket torn", "category": "Bag", "color": "Black", "location": "Seminar Hall"},
+    "found": {"item_name": "Black Laptop Bag", "description": "Backpack with torn side pocket", "category": "Bag", "color": "Black", "location": "Seminar Hall"}
+  },
+  {
+    "label": 0,
+    "lost": {"item_name": "Black Backpack", "description": "Laptop bag with one side pocket torn", "category": "Bag", "color": "Black", "location": "Seminar Hall"},
+    "found": {"item_name": "Black Jacket", "description": "Full-sleeve jacket left on a chair", "category": "Clothing", "color": "Black", "location": "Seminar Hall"}
+  }
+]

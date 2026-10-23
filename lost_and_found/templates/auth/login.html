@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Login | Campus Lost & Found{% endblock %}
+{% block content %}
+<section class="auth-layout reveal">
+    <article class="auth-brand-panel">
+        <span class="eyebrow">Secure Access</span>
+        <h1>Welcome back to the campus recovery hub.</h1>
+        <p>
+            Log in to file new reports, review possible matches, and manage item status updates from a polished student dashboard.
+        </p>
+        <div class="auth-brand-points">
+            <span>Fast reporting flows</span>
+            <span>Mobile-friendly dashboard</span>
+            <span>Admin-ready moderation</span>
+        </div>
+    </article>
+
+    <article class="auth-card premium-card">
+        <span class="eyebrow">Login</span>
+        <h2>Access your account</h2>
+        <form class="form-grid auth-form" method="post">
+            <label class="field-shell full-width">
+                <span>Email address</span>
+                <input type="email" name="email" required>
+            </label>
+            <label class="field-shell full-width">
+                <span>Password</span>
+                <input type="password" name="password" required minlength="6">
+            </label>
+            <button class="button button-primary full-width-button" type="submit">Log In</button>
+        </form>
+        <p class="auth-helper">
+            New here?
+            <a href="{{ url_for('auth.signup') }}">Create a student account</a>
+        </p>
+    </article>
+</section>
+{% endblock %}

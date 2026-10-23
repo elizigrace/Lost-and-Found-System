@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block title %}Campus Lost & Found{% endblock %}
+{% block content %}
+<section class="hero">
+    <div class="hero-copy">
+        <span class="eyebrow">College Lost & Found Management System</span>
+        <h1>Report lost items, record found items, and let the admin dashboard spot likely matches.</h1>
+        <p>
+            Students and staff can submit item details with optional photos, while the admin view keeps both lists together and uses text similarity to suggest matches automatically.
+        </p>
+        <div class="hero-actions">
+            <a class="button button-primary" href="{{ url_for('report_item', item_type='lost') }}">I Lost Something</a>
+            <a class="button button-secondary" href="{{ url_for('report_item', item_type='found') }}">I Found Something</a>
+        </div>
+        <div class="hero-tags">
+            <span>Lost Reports</span>
+            <span>Found Reports</span>
+            <span>Image Uploads</span>
+            <span>ML Matching</span>
+            <span>Email Alerts</span>
+        </div>
+    </div>
+
+    <div class="hero-panel">
+        <div class="stat-card">
+            <span>Total Reports</span>
+            <strong>{{ stats.total_reports }}</strong>
+        </div>
+        <div class="stat-card">
+            <span>Lost Reports</span>
+            <strong>{{ stats.lost_reports }}</strong>
+        </div>
+        <div class="stat-card">
+            <span>Found Reports</span>
+            <strong>{{ stats.found_reports }}</strong>
+        </div>
+        <div class="stat-card">
+            <span>Matched Reports</span>
+            <strong>{{ stats.matched_reports }}</strong>
+        </div>
+    </div>
+</section>
+
+<section class="panel split-highlight">
+    <div class="split-card split-lost">
+        <span class="eyebrow">Public Reporting</span>
+        <h2>Lost item reporting</h2>
+        <p>Students can submit the missing item's name, description, category, color, last seen location, contact details, and an optional image.</p>
+    </div>
+    <div class="split-card split-found">
+        <span class="eyebrow">Recovery Workflow</span>
+        <h2>Found item reporting</h2>
+        <p>Anyone who finds an item can record the same details, allowing the system to compare both sides and suggest likely matches.</p>
+    </div>
+    <div class="split-card split-admin">
+        <span class="eyebrow">Restricted Review</span>
+        <h2>Admin dashboard</h2>
+        <p>The admin sees all lost and found entries together, verifies suggestions, confirms matches, and monitors notifications.</p>
+    </div>
+</section>
+
+<section class="content-grid">
+    <article class="panel">
+        <h2>How it works</h2>
+        <div class="steps">
+            <div>
+                <strong>1. Submit a report</strong>
+                <p>Enter the item name, category, description, contact details, where it was seen, and optionally upload an image.</p>
+            </div>
+            <div>
+                <strong>2. Admin reviews both lists</strong>
+                <p>The dashboard shows every lost and found report in one place for easy verification.</p>
+            </div>
+            <div>
+                <strong>3. Matching support from ML</strong>
+                <p>A TF-IDF similarity model compares descriptions and metadata to suggest likely lost/found pairs.</p>
+            </div>
+            <div>
+                <strong>4. Email alerts for possible matches</strong>
+                <p>When a strong match is detected, the system can email the admin and the lost-item reporter for faster follow-up once SMTP credentials are configured.</p>
+            </div>
+        </div>
+    </article>
+
+    <article class="panel">
+        <h2>Recent reports</h2>
+        {% if latest_items %}
+        <div class="item-stack">
+            {% for item in latest_items %}
+            <div class="item-row">
+                <div>
+                    <span class="badge badge-{{ item.item_type }}">{{ item.item_type|title }}</span>
+                    <h3>{{ item.item_name }}</h3>
+                    <p>{{ item.description }}</p>
+                </div>
+                <div class="meta">
+                    <span>{{ item.category }}</span>
+                    <span>{{ item.location or 'Location not provided' }}</span>
+                    <span>Status: {{ item.status|title }}</span>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p>No reports submitted yet.</p>
+        {% endif %}
+    </article>
+</section>
+{% endblock %}

@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}Report {{ item_type|title }} Item{% endblock %}
+{% block content %}
+<section class="form-panel">
+    <div class="panel-heading">
+        <span class="eyebrow">{{ item_type|title }} Item Report</span>
+        <h1>Submit a {{ item_type }} item entry</h1>
+        <p>Provide clear details so the admin dashboard and matching model can compare reports accurately.</p>
+    </div>
+
+    <div class="form-helper-grid">
+        <div class="helper-card">
+            <strong>Required details</strong>
+            <p>Item name, category, description, contact name, and email are needed to create a strong match profile.</p>
+        </div>
+        <div class="helper-card">
+            <strong>Better matching tips</strong>
+            <p>Mention color, brand, visible marks, contents, and exact location to improve TF-IDF similarity scoring.</p>
+        </div>
+        <div class="helper-card">
+            <strong>Optional proof</strong>
+            <p>Uploading an image helps the admin verify the item visually, and adding a phone number enables SMS alerts when Twilio is configured.</p>
+        </div>
+    </div>
+
+    <form method="post" enctype="multipart/form-data" class="report-form">
+        <label>
+            Item name
+            <input type="text" name="item_name" placeholder="Blue backpack" required>
+        </label>
+
+        <label>
+            Category
+            <select name="category" required>
+                <option value="">Select category</option>
+                <option>ID Card</option>
+                <option>Electronics</option>
+                <option>Accessories</option>
+                <option>Books</option>
+                <option>Clothing</option>
+                <option>Wallet</option>
+                <option>Keys</option>
+                <option>Other</option>
+            </select>
+        </label>
+
+        <label class="full-width">
+            Description
+            <textarea name="description" rows="5" placeholder="Mention brand, markings, contents, and any unique identifiers." required></textarea>
+        </label>
+
+        <label>
+            Color
+            <input type="text" name="color" placeholder="Black and red">
+        </label>
+
+        <label>
+            Location
+            <input type="text" name="location" placeholder="Library, CSE block, canteen, bus stop">
+        </label>
+
+        <label>
+            Contact name
+            <input type="text" name="contact_name" placeholder="Your full name" required>
+        </label>
+
+        <label>
+            Contact email
+            <input type="email" name="contact_email" placeholder="name@college.edu" required>
+        </label>
+
+        <label>
+            Contact phone
+            <input type="text" name="contact_phone" placeholder="+91 9876543210">
+        </label>
+
+        <label>
+            Upload image
+            <input type="file" name="image" accept=".png,.jpg,.jpeg,.gif,.webp">
+        </label>
+
+        <button class="button button-primary" type="submit">Submit {{ item_type|title }} Report</button>
+    </form>
+</section>
+{% endblock %}
